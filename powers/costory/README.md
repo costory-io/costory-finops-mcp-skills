@@ -15,7 +15,7 @@ A [Kiro power](https://kiro.dev/docs/powers/) in the [Agent Plugins](https://age
 ## Install
 
 In Kiro: **Powers panel → Add Custom Power → Import power from GitHub**, then enter
-`https://github.com/costory-io/costory-finops-mcp-skills/tree/main/powers/costory`.
+`https://github.com/costory-io/finops-skills/tree/main/powers/costory`.
 Or clone the repo and use **Import power from a folder** on `powers/costory`.
 
 Requires a Costory workspace with billing data connected.

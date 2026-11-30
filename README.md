@@ -1,11 +1,56 @@
-# Costory FinOps MCP: the FinOps harness for platform teams, in Claude, Cursor or any MCP client
+# FinOps skills: open-source agent skills, plus the Costory MCP skills
 
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.costory%2Ffinops-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.costory/finops)
 [![Claude connector](https://img.shields.io/badge/Claude-connector-d97757)](https://claude.ai/directory/connectors/costory)
 [![Cursor Directory](https://img.shields.io/badge/cursor.directory-costory-black)](https://cursor.directory/plugins/costory)
 [![Costory MCP connector](https://glama.ai/mcp/connectors/io.costory.app-api/costory/badges/score.svg)](https://glama.ai/mcp/connectors/io.costory.app-api/costory)
 [![Costory Finops Mcp Skills on AI Agents Listing](https://aiagentslisting.com/costory-finops-mcp-skills/badge.svg?claim=b4cf4c826fe986336f9907b6e40e0a21)](https://aiagentslisting.com/mcp/costory-finops-mcp-skills)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](./LICENSE)
+[![License: MIT (open-source skills)](https://img.shields.io/badge/License-MIT-green.svg)](./plugins/finops-skills/LICENSE)
+[![License: Apache-2.0 (MCP skills)](https://img.shields.io/badge/License-Apache--2.0-green.svg)](./LICENSE)
+
+Agent skills (the open `SKILL.md` format) for Claude Code, Claude.ai, Cursor, Codex, GitHub Copilot and any agent that reads Agent Skills. Two sets live here:
+
+| Set | Folder | Needs | License |
+|-----|--------|-------|---------|
+| [Open-source FinOps skills](#open-source-finops-skills-no-account-needed) | [`plugins/finops-skills/`](./plugins/finops-skills/) | Your own billing data, read-only. No Costory account | MIT |
+| [Costory MCP skills](#costory-mcp-skills) | [`plugins/costory/`](./plugins/costory/) | The [Costory MCP](https://docs.costory.io/features/mcp) | Apache-2.0 |
+
+## Open-source FinOps skills (no account needed)
+
+Each skill runs on your own data with read-only access and sends nothing anywhere except the provider APIs you already use.
+
+| Skill | What it does | Needs |
+|-------|--------------|-------|
+| [cost-allocation-audit](./plugins/finops-skills/skills/cost-allocation-audit) | Who owns your cloud spend: tag coverage measured by spend (not by resource count), untaggable charges set aside, draft first-match-wins ownership rules and the residual they leave. | AWS CUR 2.0 in Athena, GCP billing export in BigQuery, or a FOCUS export (AWS, GCP, Azure) |
+| [cloud-bill-jump](./plugins/finops-skills/skills/cloud-bill-jump) | Why the AWS or GCP bill went up: calendar effects, one-off charges, expired commitments, then a price vs usage vs mix decomposition down to the resource and the day it started. | AWS CUR 2.0 in Athena, GCP billing export in BigQuery, or FOCUS |
+| [bigquery-cost-audit](./plugins/finops-skills/skills/bigquery-cost-audit) | Finds BigQuery waste with 4 INFORMATION_SCHEMA checks: repeated queries, logical vs physical storage, on-demand vs slots, forgotten backup tables. Ranks fixes by monthly impact. | `bq` CLI or BigQuery console, read access to `INFORMATION_SCHEMA` |
+| [llm-cost-allocation](./plugins/finops-skills/skills/llm-cost-allocation) | Anthropic and OpenAI API spend per team, feature, API key, workspace or project, in money, reconciled against the provider's own cost total. | Anthropic and/or OpenAI Admin API key, Python 3 |
+| [ai-coding-spend-per-developer](./plugins/finops-skills/skills/ai-coding-spend-per-developer) | Claude Code, Cursor, GitHub Copilot and Codex spend and adoption per team: seats plus usage, unused seats, cost per active developer. | Admin access to the tools you use, Python 3 |
+
+Install only this set with [skills.sh](https://skills.sh):
+
+```bash
+npx skills add https://github.com/costory-io/finops-skills/tree/main/plugins/finops-skills
+```
+
+Or one skill: `npx skills add costory-io/finops-skills --skill bigquery-cost-audit`. As a Claude Code plugin:
+
+```bash
+claude plugin marketplace add costory-io/finops-skills
+claude plugin install finops-skills@costory
+```
+
+Or copy `plugins/finops-skills/skills/<name>/` into `~/.claude/skills/` (Claude Code) or your agent's skills folder. Then ask your agent something like: "Why is our BigQuery bill so high in project `analytics-prod`? Data is in the EU."
+
+- **Read-only.** Skills query metadata and billing data. Changes (ALTER, DELETE) are proposed, never run without your explicit go.
+- **Your data stays with you.** Nothing is sent anywhere except the provider APIs you already use.
+- **Numbers are labelled.** Forecast, measured or estimate, never a forecast sold as a saving.
+
+Each skill lists the official docs it relies on in `references/sources.md`. The checks in `bigquery-cost-audit` are explained step by step, with real (anonymized) outputs, in [BigQuery cost audit: 4 INFORMATION_SCHEMA queries that find waste](https://www.costory.io/blog/bigquery-cost-audit-information-schema).
+
+If you want allocation, cost alerts and AI spend per team kept current against your bill, that is what Costory does: [sign up](https://app.costory.io/sign-up?utm_source=github&utm_medium=readme&utm_campaign=finops-skills). The open-source skills work without it.
+
+## Costory MCP skills
 
 Costory is built by data engineers. Every bill (AWS, Google Cloud, Azure, Oracle Cloud, Snowflake, Databricks, Datadog, OpenAI, Anthropic and more) is normalized into one model on BigQuery and joined with your context: telemetry, CI, dbt, product events and business metrics. One model for every provider is what keeps the price flat. See [supported providers](https://docs.costory.io/setup/billing).
 
@@ -15,14 +60,14 @@ One person curious about cost? Ask Claude and DIY. A whole org that needs the sa
 
 ### Why platform teams use it
 
-1. **Allocation that holds in a large org.** [Enrichments](https://docs.costory.io/features/tagging/enrichments) are YAML lookup files you keep in git: one stable key, such as a component, fills team, cost center or product columns. Entries are dated, so a reorg never rewrites last quarter, and [shared costs](https://docs.costory.io/features/tagging/shared-cost-allocation) can be split by real usage. Reviewed in a PR, published through the API or Terraform.
+1. **Allocation that holds in a large org.** [Enrichments](https://docs.costory.io/features/tagging/enrichments) are YAML lookup files you keep in git: one stable key, such as a component, fills team, cost center or product columns. When a rule or an ownership changes, Costory recomputes history, so every past month reads with the current rules, and [shared costs](https://docs.costory.io/features/tagging/shared-cost-allocation) can be split by real usage. Reviewed in a PR, published through the API or Terraform.
 2. **Everything included, at a flat price.** Unlimited users and data sources, every skill and the MCP in every [plan](https://docs.costory.io/get-started/plans). Starter from $300/month. Pay more only when you use more. Never a % of your bill. App usage (queries, reports, alerts) and Ask Costory have a fair use. You see it in the app, get a warning at 70%, and nothing is ever cut off. Starter fits 80% of our customers. Fair use per plan: Standard (Starter), 3x (Team), 6x (Business), 10x+ (Custom). Above the limit: slowed, never cut off. Agents connected through the MCP use no Ask Costory credits. 30-day free trial, no credit card.
 3. **The FinOps harness.** An agent with skills, your company context and loops to monitor, investigate, report and recommend. The [hosted MCP server](https://docs.costory.io/features/mcp) and the skills in this repo let Claude, Cursor or any MCP client explain a cost change, build a report or create an alert. It also answers in Slack. Loops are [Scouts](https://www.costory.io/finops-harness): assign one to your reports and alerts, give it instructions in plain text, and it adds the cause, the owner and the next step to every delivery. Costory runs it.
 4. **Open by default.** [Public API](https://docs.costory.io/api-reference/overview), [export of allocated data to BigQuery](https://docs.costory.io/setup/destinations/bigquery) and other destinations, skills published here as markdown. No lock-in.
 
 Moving from another FinOps tool? Costory reads billing exports directly from each provider, read-only, so it runs alongside your current tool for the 30-day trial. Enrichment rules are YAML in git: reviewed in a PR, managed with Terraform. Starter from $300/month, never a % of your bill. See [moving from another tool](https://www.costory.io/switch).
 
-Asked to build one? One engineer with Claude and a billing API gets a useful dashboard in an afternoon. That part is free, and we recommend it. A tool the whole team can trust takes weeks, then maintenance forever. We built that part. You keep control: YAML, formulas, the API, Terraform, and export to your own warehouse. See [build vs buy](https://www.costory.io/build-vs-buy).
+Asked to build one? One engineer with Claude and a billing API gets a useful dashboard, and the open-source skills above help with that. A tool the whole team can trust is a much larger build, then maintenance forever. We built that part. You keep control: YAML, formulas, the API, Terraform, and export to your own warehouse. See [build vs buy](https://www.costory.io/build-vs-buy).
 
 ### What Costory does not do
 
@@ -35,7 +80,7 @@ Domain auto-join on every plan; enterprise SSO from Team. See [identity and acce
 
 Customers include Pennylane, Alan, Deezer, Delivery Hero and Voodoo.
 
-This repository is the open part: the **agent skills and plugin packaging** (Claude Code, Codex, Cursor) that teach
+The skills in [`plugins/costory/`](./plugins/costory/) and the plugin packaging (Claude Code, Codex, Cursor) teach
 an agent how to run FinOps workflows on top of the Costory MCP tools.
 
 - **Concepts:** [docs.costory.io/get-started/concepts](https://docs.costory.io/get-started/concepts)
@@ -149,10 +194,10 @@ Recipes currently cover BigQuery warehouse routing, GCP spend-based CUDs, budget
 
 This repo also ships a Cursor plugin layout next to the Claude Code marketplace:
 
-- `.cursor-plugin/marketplace.json` — multi-plugin marketplace manifest
-- `plugins/costory/.cursor-plugin/plugin.json` — Cursor plugin manifest
-- `plugins/costory/mcp.json` — hosted MCP at `https://app-api.costory.io/mcp` (OAuth in the client)
-- `plugins/costory/assets/logo.png` — plugin logo
+- `.cursor-plugin/marketplace.json`: multi-plugin marketplace manifest
+- `plugins/costory/.cursor-plugin/plugin.json`: Cursor plugin manifest
+- `plugins/costory/mcp.json`: hosted MCP at `https://app-api.costory.io/mcp` (OAuth in the client)
+- `plugins/costory/assets/logo.png`: plugin logo
 
 Listed on [cursor.directory/plugins/costory](https://cursor.directory/plugins/costory).
 
@@ -162,24 +207,24 @@ The plugin wires the MCP server and installs the skills in one step.
 
 ```bash
 # Claude Code
-claude plugin marketplace add costory-io/costory-finops-mcp-skills
+claude plugin marketplace add costory-io/finops-skills
 claude plugin install costory@costory
 
 # Codex
-codex plugin marketplace add costory-io/costory-finops-mcp-skills
+codex plugin marketplace add costory-io/finops-skills
 codex plugin add costory@costory
 ```
 
-**Skills only, any agent ([skills.sh](https://skills.sh)):** installs the nine skills into Claude Code, Cursor,
+**Skills only, any agent ([skills.sh](https://skills.sh)):** installs the nine Costory MCP skills into Claude Code, Cursor,
 Codex and other agents that read Agent Skills. Connect the MCP separately (see above).
 
 ```bash
-npx skills add costory-io/costory-finops-mcp-skills
+npx skills add https://github.com/costory-io/finops-skills/tree/main/plugins/costory
 ```
 
 **Kiro:** this repo ships a [Kiro power](./powers/costory/) (MCP connection + FinOps skill). In Kiro, open the
 Powers panel → **Add Custom Power** → **Import power from GitHub** and enter
-`https://github.com/costory-io/costory-finops-mcp-skills/tree/main/powers/costory`.
+`https://github.com/costory-io/finops-skills/tree/main/powers/costory`.
 
 ## Layout
 
@@ -190,7 +235,13 @@ skills.json                            ← MCP skillId -> SKILL.md path
 server.json                            ← official MCP Registry entry (io.costory/finops)
 gemini-extension.json + GEMINI.md      ← Gemini CLI extension (MCP connection + context)
 powers/costory/                        ← Kiro power (plugin.json + mcp.json + skills/costory-finops)
-plugins/costory/
+plugins/finops-skills/                 ← open-source FinOps skills, no account needed (MIT)
+  .claude-plugin/plugin.json
+  LICENSE                              ← MIT
+  skills/
+    cost-allocation-audit/  cloud-bill-jump/  bigquery-cost-audit/
+    llm-cost-allocation/  ai-coding-spend-per-developer/
+plugins/costory/                       ← Costory MCP skills (Apache-2.0)
   .claude-plugin/plugin.json
   .mcp.json                            ← MCP server wired by the Claude Code / Codex plugin
   README.md
@@ -228,4 +279,4 @@ support@costory.io · [Concepts](https://docs.costory.io/get-started/concepts) �
 
 ## License
 
-Apache-2.0, see [LICENSE](./LICENSE).
+The open-source FinOps skills in `plugins/finops-skills/` are MIT, see [plugins/finops-skills/LICENSE](./plugins/finops-skills/LICENSE). Everything else is Apache-2.0, see [LICENSE](./LICENSE).

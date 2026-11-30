@@ -6,13 +6,13 @@
   "version": "1.0.5",
   "websiteUrl": "https://docs.costory.io/features/mcp",
   "repository": {
-    "url": "https://github.com/costory-io/costory-finops-mcp-skills",
+    "url": "https://github.com/costory-io/finops-skills",
     "source": "github",
     "id": "1186372172"
   },
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/costory-io/costory-finops-mcp-skills/main/plugins/costory/assets/logo.png",
+      "src": "https://raw.githubusercontent.com/costory-io/finops-skills/main/plugins/costory/assets/logo.png",
       "mimeType": "image/png",
       "sizes": ["256x256"]
     }

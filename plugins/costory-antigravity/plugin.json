@@ -16,7 +16,7 @@
     "url": "https://www.costory.io"
   },
   "homepage": "https://docs.costory.io/features/mcp",
-  "repository": "https://github.com/costory-io/costory-finops-mcp-skills",
+  "repository": "https://github.com/costory-io/finops-skills",
   "license": "Apache-2.0",
   "keywords": [
     "finops",
