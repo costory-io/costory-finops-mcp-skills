@@ -1,0 +1,49 @@
+# Ownership rules, read top to bottom: the FIRST rule whose conditions all match wins.
+# Conditions are regexes, case-insensitive, searched anywhere in the field: anchor with ^ and $ when you mean it.
+# Write regexes in single quotes. Fields: account_id, account_name, account_path (GCP folders),
+# resource_group (Azure), service, tag:<key> (key spelled exactly as in the extract, e.g. tag:user_team or tag:label:team).
+# Each rule sets exactly one of:
+#   team: a team name, or "{tag:<key>}" to take the tag value (the rule is skipped when the row lacks that tag)
+#   shared: a shared bucket, split later by a usage driver (namespaces, bytes, requests, an agreed key)
+# No catch-all rule: whatever matches nothing is the residual, and the residual is the number to drive down.
+
+aliases:                               # canonical value: [variants seen in the data]
+  checkout: [Checkout, check-out, checkout-team]
+  growth: [Growth, growht]
+
+rules:
+  - name: shared Kubernetes accounts   # FIRST: a shared account stays shared even when some resources carry a team tag,
+                                       # and "shared-eks-checkout" must not land on checkout
+    match:
+      account_name: '^shared-(eks|gke|aks)-'
+    shared: platform-kubernetes
+
+  - name: network hub
+    match:
+      account_name: '^(network|transit)-'
+    shared: networking
+
+  - name: explicit team tag            # then tags: an explicit statement about the resource
+    match:
+      tag:user_team: '.'
+    team: '{tag:user_team}'
+
+  - name: legacy owner tag             # older key, same meaning; lower in the list so team wins when both exist
+    match:
+      tag:user_owner: '.'
+    team: '{tag:user_owner}'
+
+  - name: checkout accounts
+    match:
+      account_name: '^checkout-(prod|staging|dev)$'
+    team: checkout
+
+  - name: growth accounts by id        # names lie less often than you think, but ids never change
+    match:
+      account_id: '^(111122223333|444455556666)$'
+    team: growth
+
+  - name: analytics folder             # GCP: folder path from project.ancestors
+    match:
+      account_path: '(^|/)analytics(/|$)'
+    team: data
