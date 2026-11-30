@@ -3,7 +3,7 @@
   "name": "io.costory/finops",
   "title": "Costory FinOps MCP",
   "description": "FinOps harness MCP: allocated cloud, data and LLM bills. Build on it or switch. Cloud read-only.",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "websiteUrl": "https://docs.costory.io/features/mcp",
   "repository": {
     "url": "https://github.com/costory-io/finops-skills",
