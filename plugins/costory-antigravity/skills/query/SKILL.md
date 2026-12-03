@@ -138,13 +138,9 @@ Optional per series: `chartType` (`BAR` \| `LINE` \| `AREA` \| `WATERFALL` \| `T
 ```json
 {
   "queries": [{
-    "type": "cost",
-    "name": "a",
-    "alias": "AWS by service",
-    "metricId": "cost",
-    "currency": "USD",
-    "groupBy": "cos_service_name",
-    "filterCel": "cos_provider in [\"AWS\"]",
+    "type": "cost", "name": "a", "alias": "AWS by service",
+    "metricId": "cost", "currency": "USD",
+    "groupBy": "cos_service_name", "filterCel": "cos_provider in [\"AWS\"]",
     "chartType": "BAR"
   }],
   "datePreset": "TRAILING_90_DAYS",
@@ -157,10 +153,7 @@ Optional per series: `chartType` (`BAR` \| `LINE` \| `AREA` \| `WATERFALL` \| `T
 ```json
 {
   "queries": [{
-    "type": "cost",
-    "name": "a",
-    "metricId": "cost",
-    "currency": "USD",
+    "type": "cost", "name": "a", "metricId": "cost", "currency": "USD",
     "filterCel": "cos_environment == null"
   }],
   "datePreset": "TRAILING_30_DAYS",
@@ -195,8 +188,7 @@ Use this workflow only for explorer-style period-over-period **numbers** (totals
 ```json
 {
   "queries": [{ "type": "cost", "name": "a", "metricId": "cost", "currency": "USD" }],
-  "from": "2026-07-01",
-  "to": "2026-07-17",
+  "from": "2026-07-01", "to": "2026-07-17",
   "compare": { "from": "2026-06-01", "to": "2026-06-30" }
 }
 ```
@@ -218,13 +210,9 @@ Add `groupBy` (e.g. `cos_service_name`) when you need a flat explorer breakdown 
 // then query with the suggested groupBy
 {
   "queries": [{
-    "type": "cost",
-    "name": "a",
-    "metricId": "cost",
-    "currency": "USD",
+    "type": "cost", "name": "a", "metricId": "cost", "currency": "USD",
     "filterCel": "cos_service_name in [\"AmazonEC2\"]",
-    "groupBy": "<suggested-dimension>",
-    "chartType": "BAR"
+    "groupBy": "<suggested-dimension>", "chartType": "BAR"
   }],
   "datePreset": "LAST_MONTH",
   "aggBy": "Day"
@@ -274,11 +262,8 @@ Add `groupBy` (e.g. `cos_service_name`) when you need a flat explorer breakdown 
   "queries": [
     { "type": "cost", "name": "a", "metricId": "cost", "currency": "USD" },
     {
-      "type": "externalMetric",
-      "name": "b",
-      "provider": "tsuga",
-      "integrationId": "<integration-id>",
-      "metricName": "<metric-name>",
+      "type": "externalMetric", "name": "b", "provider": "tsuga",
+      "integrationId": "<integration-id>", "metricName": "<metric-name>",
       "aggregator": "SUM"
     },
     { "type": "formula", "name": "c", "formula": "a / b" }
@@ -294,17 +279,7 @@ Add `groupBy` (e.g. `cos_service_name`) when you need a flat explorer breakdown 
 {
   "queries": [
     { "type": "cost", "name": "a", "metricId": "cost", "currency": "USD" },
-    {
-      "type": "externalMetric",
-      "name": "b",
-      "provider": "bigquery",
-      "integrationId": "<integration-id>",
-      "metricName": "my-project.analytics.revenue",
-      "dateColumn": "event_date",
-      "metricColumn": "amount",
-      "gapFillingMethod": "ZERO",
-      "aggregator": "SUM"
-    },
+    { "type": "externalMetric", "name": "b", "provider": "bigquery", "integrationId": "<integration-id>", "metricName": "my-project.analytics.revenue", "dateColumn": "event_date", "metricColumn": "amount", "gapFillingMethod": "ZERO", "aggregator": "SUM" },
     { "type": "formula", "name": "c", "formula": "a / b" }
   ],
   "datePreset": "TRAILING_30_DAYS",
@@ -333,9 +308,7 @@ Add `groupBy` (e.g. `cos_service_name`) when you need a flat explorer breakdown 
 ```json
 {
   "queries": [{
-    "type": "budget",
-    "name": "a",
-    "budgetId": "<budgetVersionId>",
+    "type": "budget", "name": "a", "budgetId": "<budgetVersionId>",
     "rollingAggregation": { "aggregator": "SUM", "window": { "preset": "MONTH" } }
   }],
   "datePreset": "MTD",
@@ -348,19 +321,8 @@ Add `groupBy` (e.g. `cos_service_name`) when you need a flat explorer breakdown 
 ```json
 {
   "queries": [
-    {
-      "type": "cost",
-      "name": "a",
-      "metricId": "cost",
-      "currency": "USD",
-      "rollingAggregation": { "aggregator": "SUM", "window": { "preset": "MONTH" } }
-    },
-    {
-      "type": "budget",
-      "name": "b",
-      "budgetId": "<budgetVersionId>",
-      "rollingAggregation": { "aggregator": "SUM", "window": { "preset": "MONTH" } }
-    },
+    { "type": "cost", "name": "a", "metricId": "cost", "currency": "USD", "rollingAggregation": { "aggregator": "SUM", "window": { "preset": "MONTH" } } },
+    { "type": "budget", "name": "b", "budgetId": "<budgetVersionId>", "rollingAggregation": { "aggregator": "SUM", "window": { "preset": "MONTH" } } },
     { "type": "formula", "name": "c", "alias": "Budget utilization", "formula": "a / b" }
   ],
   "datePreset": "MTD",
@@ -375,21 +337,8 @@ Use `rollingAggregation` on **both** legs with the same window preset so each da
 ```json
 {
   "queries": [
-    {
-      "type": "cost",
-      "name": "a",
-      "alias": "Cumulated cost",
-      "metricId": "cost",
-      "currency": "USD",
-      "rollingAggregation": { "aggregator": "SUM", "window": { "preset": "MONTH" } }
-    },
-    {
-      "type": "budget",
-      "name": "b",
-      "alias": "Cumulated budget",
-      "budgetId": "<budgetVersionId>",
-      "rollingAggregation": { "aggregator": "SUM", "window": { "preset": "MONTH" } }
-    }
+    { "type": "cost", "name": "a", "alias": "Cumulated cost", "metricId": "cost", "currency": "USD", "rollingAggregation": { "aggregator": "SUM", "window": { "preset": "MONTH" } } },
+    { "type": "budget", "name": "b", "alias": "Cumulated budget", "budgetId": "<budgetVersionId>", "rollingAggregation": { "aggregator": "SUM", "window": { "preset": "MONTH" } } }
   ],
   "datePreset": "YTD",
   "aggBy": "Day"
@@ -407,26 +356,9 @@ Use `rollingAggregation` on **both** legs with the same window preset so each da
 ```json
 {
   "queries": [
-    {
-      "type": "usage",
-      "name": "a",
-      "alias": "K8s cost",
-      "metricId": "k8s_cost",
-      "filterCel": "cos_cluster_name != null"
-    },
-    {
-      "type": "usage",
-      "name": "b",
-      "alias": "K8s waste",
-      "metricId": "k8s_waste",
-      "filterCel": "cos_cluster_name != null"
-    },
-    {
-      "type": "formula",
-      "name": "c",
-      "alias": "Waste ratio",
-      "formula": "b / a"
-    }
+    { "type": "usage", "name": "a", "alias": "K8s cost", "metricId": "k8s_cost", "filterCel": "cos_cluster_name != null" },
+    { "type": "usage", "name": "b", "alias": "K8s waste", "metricId": "k8s_waste", "filterCel": "cos_cluster_name != null" },
+    { "type": "formula", "name": "c", "alias": "Waste ratio", "formula": "b / a" }
   ],
   "datePreset": "TRAILING_30_DAYS",
   "aggBy": "Week"
@@ -448,26 +380,9 @@ Use the same `filterCel` / `groupBy` on every leg so scope and split stay aligne
 ```json
 {
   "queries": [
-    {
-      "type": "cost",
-      "name": "a",
-      "alias": "Contracted (without savings)",
-      "metricId": "contracted_cost",
-      "currency": "USD"
-    },
-    {
-      "type": "cost",
-      "name": "b",
-      "alias": "Effective cost",
-      "metricId": "effective_cost",
-      "currency": "USD"
-    },
-    {
-      "type": "formula",
-      "name": "c",
-      "alias": "Effective savings",
-      "formula": "a - b"
-    }
+    { "type": "cost", "name": "a", "alias": "Contracted (without savings)", "metricId": "contracted_cost", "currency": "USD" },
+    { "type": "cost", "name": "b", "alias": "Effective cost", "metricId": "effective_cost", "currency": "USD" },
+    { "type": "formula", "name": "c", "alias": "Effective savings", "formula": "a - b" }
   ],
   "datePreset": "LAST_MONTH",
   "aggBy": "Month"
@@ -479,30 +394,9 @@ Use the same `filterCel` / `groupBy` on every leg so scope and split stay aligne
 ```json
 {
   "queries": [
-    {
-      "type": "cost",
-      "name": "a",
-      "alias": "Contracted",
-      "metricId": "contracted_cost",
-      "currency": "USD",
-      "groupBy": "cos_service_name",
-      "chartType": "BAR"
-    },
-    {
-      "type": "cost",
-      "name": "b",
-      "alias": "Effective",
-      "metricId": "effective_cost",
-      "currency": "USD",
-      "groupBy": "cos_service_name"
-    },
-    {
-      "type": "formula",
-      "name": "c",
-      "alias": "Effective savings",
-      "formula": "a - b",
-      "chartType": "BAR"
-    }
+    { "type": "cost", "name": "a", "alias": "Contracted", "metricId": "contracted_cost", "currency": "USD", "groupBy": "cos_service_name", "chartType": "BAR" },
+    { "type": "cost", "name": "b", "alias": "Effective", "metricId": "effective_cost", "currency": "USD", "groupBy": "cos_service_name" },
+    { "type": "formula", "name": "c", "alias": "Effective savings", "formula": "a - b", "chartType": "BAR" }
   ],
   "datePreset": "LAST_MONTH",
   "aggBy": "Period"
