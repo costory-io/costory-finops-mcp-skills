@@ -279,7 +279,12 @@ Add `groupBy` (e.g. `cos_service_name`) when you need a flat explorer breakdown 
 {
   "queries": [
     { "type": "cost", "name": "a", "metricId": "cost", "currency": "USD" },
-    { "type": "externalMetric", "name": "b", "provider": "bigquery", "integrationId": "<integration-id>", "metricName": "my-project.analytics.revenue", "dateColumn": "event_date", "metricColumn": "amount", "gapFillingMethod": "ZERO", "aggregator": "SUM" },
+    {
+      "type": "externalMetric", "name": "b", "provider": "bigquery",
+      "integrationId": "<integration-id>", "metricName": "my-project.analytics.revenue",
+      "dateColumn": "event_date", "metricColumn": "amount",
+      "gapFillingMethod": "ZERO", "aggregator": "SUM"
+    },
     { "type": "formula", "name": "c", "formula": "a / b" }
   ],
   "datePreset": "TRAILING_30_DAYS",
